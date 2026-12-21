@@ -1,6 +1,6 @@
 import sqlite3
 from contextlib import contextmanager
-from typing import *
+from typing import Any, Generator
 
 
 class User(): 
@@ -166,4 +166,72 @@ class Db():
                 )
         except sqlite3.Error as e:
             print("Failed to open database:", e)
+            raise
+
+    def setModifier(
+        self,
+        entry_id: int, 
+        key: str, 
+        value: Any
+    ) -> None: 
+        try:
+            with self.connect() as c: 
+                c.execute(
+                    '''INSERT INTO modifiers(value, key, entry_id) 
+                    VALUES(?, ?, ?) 
+                    ON CONFLICT(entry_id, key)
+                    DO UPDATE
+                    SET value = excluded.value''', 
+                    (value, key, entry_id)
+                )
+        except sqlite3.Error as e:
+            print("Failed to set modifier:", e)
+            raise
+                
+    def setPermission(
+            self, 
+            entry_id: int, 
+            user_id: int, 
+            permission: str
+    ) -> None: 
+        try: 
+            with self.connect() as c:
+                c.execute(
+                    '''INSERT INTO permissions(permission, user_id, entry_id)
+                    VALUES(?, ?, ?)
+                    ON CONFLICT(entry_id, user_id)
+                    DO UPDATE SET permission = excluded.permission''', 
+                    (permission, user_id, entry_id)
+                )
+        except sqlite3.Error as e: 
+            print("Failed to set permission", e)
+            raise
+
+    def modifyEntry(
+        self, 
+        entry_id: int, 
+        key: str, 
+        value: Any
+    ) -> None:
+        keys = {
+            'name': 'name', 
+            'desc': 'description', 
+            'timestamp': 'timestamp', 
+            'source': 'source' 
+        }
+        if key not in keys: 
+            raise ValueError(f"Invalid key: {key}")
+
+        try:
+            with self.connect() as c: 
+                cur = c.execute(
+                    f'''UPDATE entries
+                    SET {keys[key]} = ?
+                    WHERE id = ?''', 
+                    (value, entry_id)
+                )
+                if cur.rowcount == 0:
+                    raise ValueError(f"Entry {entry_id} doesn't exist")
+        except sqlite3.Error as e:
+            print("Failed to modify entry:", e)
             raise
