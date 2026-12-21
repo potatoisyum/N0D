@@ -2,10 +2,10 @@ import discord
 from discord.ext import commands
 from discord import app_commands
 import typing
-import n0d
+import n0dDb
 
 db_path = "n0d.db"
-db = n0d.Db(db_path)
+db = n0dDb.Db(db_path)
 
 class AddEffort(discord.ui.Modal, title='Add Effort'): 
     name = discord.ui.TextInput(
