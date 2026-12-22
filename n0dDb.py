@@ -7,14 +7,14 @@ class User():
     def __init__(
             self, 
             id: int, 
-            discord_id: int
+            discord_id: int | None
         ) -> None:
         self.id = id
-        self.discordid = discord_id
+        self.discord_id = discord_id
 
     def __str__(self) -> str:
         return(
-            f'''id: {self.id}\nname: {self.name}'''
+            f'''id: {self.id}\ndiscord_id: {self.discord_id}'''
         )
 
 
@@ -45,17 +45,21 @@ class Entry():
             timestamp: {self.timestamp}
             source: {self.source}
             data: {self.data}
-            perm: {self.perm}'''
+            perm: {[(u.id, p) for u, p in self.perm]}'''
         )
 
 
 class Db():
+    EVERYONEID = 1
+
     def __init__(self, path: str) -> None:
         self.path = path
         try:
             with self.connect() as c:  
                 with open('n0dschema.sql', 'r') as s: 
                     c.executescript(s.read())
+                u = c.execute('SELECT discord_id FROM users WHERE id = ?', (self.EVERYONEID,)).fetchone()
+                if u is None or u[0] is not None: raise RuntimeError("Everyone user failed to initialize.")
         except OSError as o:
             print("Failed to find n0dschema.sql", o)
             raise
@@ -74,6 +78,8 @@ class Db():
             c.close()
 
     def addUser(self, discord_id: int) -> None: 
+        if discord_id is None:
+            raise ValueError("discord_id is None")
         try:
             with self.connect() as c:
                 c.execute('INSERT OR IGNORE INTO users(discord_id) VALUES(?)', (discord_id,))

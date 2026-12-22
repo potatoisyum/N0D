@@ -30,8 +30,16 @@ class N0DGroup(app_commands.Group, name="nod"):
     entry = app_commands.Group(name = "entry", description = "Manage entries.")
 
     @entry.command(name = "add", description = "Add entry.") 
-    async def add_entry(self, interaction:discord.Interaction, name: str) -> None: 
-        await interaction.response.send_message(f"WIP add name:{name}")
+    async def add_entry(
+        self, 
+        interaction:discord.Interaction, 
+        name: str, 
+        desc: str | None = None, 
+        source: int | None = None, 
+        perms: str | None = None, 
+        data: str | None = None
+    ) -> None: 
+        await interaction.response.send_message(f"WIP add name:{name}, desc:{desc}, source:{source}, perm:{perms}, data:{data}")
 
     @entry.command(name = "list", description = "Lists all of your entries.")
     async def list_entries(self, interaction:discord.Interaction) -> None:

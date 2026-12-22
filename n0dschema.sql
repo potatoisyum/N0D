@@ -1,6 +1,6 @@
 CREATE TABLE IF NOT EXISTS users (
     id INTEGER PRIMARY KEY, 
-    discord_id INTEGER NOT NULL UNIQUE
+    discord_id INTEGER UNIQUE
 );
 
 CREATE TABLE IF NOT EXISTS entries (
@@ -33,3 +33,5 @@ CREATE TABLE IF NOT EXISTS modifiers (
     PRIMARY KEY (entry_id, key), 
     FOREIGN KEY (entry_id) REFERENCES entries(id)
 );
+
+INSERT OR IGNORE INTO users(id, discord_id) VALUES(1, NULL); 
