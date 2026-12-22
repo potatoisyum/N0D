@@ -1,11 +1,7 @@
 import discord
 from discord.ext import commands
 from discord import app_commands
-import typing
-import n0dDb
-
-db_path = "n0d.db"
-db = n0dDb.Db(db_path)
+from n0d import *
 
 class AddEffort(discord.ui.Modal, title='Add Effort'): 
     name = discord.ui.TextInput(
@@ -31,15 +27,14 @@ class N0DGroup(app_commands.Group, name="nod"):
 
     # user = app_commands.Group(name="user")
 
-    effort = app_commands.Group(name = "effort", description = "Manage efforts.")
+    entry = app_commands.Group(name = "entry", description = "Manage entries.")
 
-    @effort.command(name = "add", description = "Add effort.") 
-    async def add_effort(self, interaction:discord.Interaction) -> None: 
-        
-        await interaction.response.send_message("WIP add")
+    @entry.command(name = "add", description = "Add entry.") 
+    async def add_entry(self, interaction:discord.Interaction, name: str) -> None: 
+        await interaction.response.send_message(f"WIP add name:{name}")
 
-    @effort.command(name = "list", description = "Lists all of your efforts.")
-    async def list_efforts(self,interaction:discord.Interaction) -> None:
+    @entry.command(name = "list", description = "Lists all of your entries.")
+    async def list_entries(self, interaction:discord.Interaction) -> None:
         await interaction.response.send_message("WIP list")
 
 class N0DBot(commands.Bot): 

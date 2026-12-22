@@ -12,6 +12,11 @@ class User():
         self.id = id
         self.discordid = discord_id
 
+    def __str__(self) -> str:
+        return(
+            f'''id: {self.id}\nname: {self.name}'''
+        )
+
 
 class Entry():
     def __init__(
@@ -32,6 +37,17 @@ class Entry():
         self.data = data
         self.perm = perm
 
+    def __str__(self) -> str:
+        return(
+            f'''id: {self.id}
+            name: {self.name}
+            desc: {self.desc}
+            timestamp: {self.timestamp}
+            source: {self.source}
+            data: {self.data}
+            perm: {self.perm}'''
+        )
+
 
 class Db():
     def __init__(self, path: str) -> None:
@@ -49,13 +65,13 @@ class Db():
 
     @contextmanager
     def connect(self) -> Generator[sqlite3.Connection, None, None]:
-            c = sqlite3.connect(self.path)
-            try:
-                c.execute("PRAGMA foreign_keys = ON")
-                with c:
-                    yield c
-            finally: 
-                c.close()
+        c = sqlite3.connect(self.path)
+        try:
+            c.execute("PRAGMA foreign_keys = ON")
+            with c:
+                yield c
+        finally: 
+            c.close()
 
     def addUser(self, discord_id: int) -> None: 
         try:
