@@ -268,8 +268,10 @@ class Db():
         try:
             with self.connect() as c:
                 r = c.execute(
-                    'SELECT permission FROM permissions WHERE entry_id = ? AND user_id = ?',
-                    (entry_id, user_id)
+                    '''SELECT permission FROM permissions 
+                    WHERE entry_id = ? AND user_id IN (?, ?)
+                    ORDER BY CASE WHEN user_id = ? THEN 0 ELSE 1 END''',
+                    (entry_id, self.EVERYONEID, user_id, user_id)
                 ).fetchone()
                 return r[0] if r else None
         except sqlite3.Error as e:
@@ -282,11 +284,15 @@ class Db():
     ) -> list[tuple[int, str]]:
         try:
             with self.connect() as c:
-                r = c.execute(
-                    'SELECT entry_id,permission FROM permissions WHERE user_id = ?',
+                r = dict(c.execute(
+                    'SELECT entry_id, permission FROM permissions WHERE user_id = ?',
+                    (self.EVERYONEID,)
+                ).fetchall())
+                r.update((c.execute(
+                    'SELECT entry_id, permission FROM permissions WHERE user_id = ?', 
                     (user_id,)
-                ).fetchall()
-                return [(entry_id, permission) for entry_id, permission in r]
+                ).fetchall()))
+                return list(r.items())
         except sqlite3.Error as e:
             print("Failed to get permissions:", e)
             raise

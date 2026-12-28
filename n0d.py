@@ -43,3 +43,8 @@ class N0D:
         if self.db.getPermission(entry_id, self.user.id) == perm:
             return True
         return False
+
+    def listPermissions(
+        self
+    ) -> list[tuple[int, str]]:
+        return self.db.getPermissions(self.user.id) 
