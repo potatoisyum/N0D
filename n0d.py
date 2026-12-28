@@ -1,5 +1,4 @@
 import time
-from typing import Any
 import n0dDb
 
 db_path = "n0d.db"
@@ -14,7 +13,7 @@ class N0D:
         source: int | None, 
         name: str, 
         desc: str | None, 
-        data: dict[str, Any], 
+        data: dict[str, str], 
         user: n0dDb.User
     ) -> None: 
         if source is None: 
@@ -26,8 +25,8 @@ class N0D:
         self, 
         name: str, 
         desc: str | None, 
-        data: dict[str, Any], 
-        user: n0dDb.User
+        data: dict[str, str], 
+        user: n0dDb.User 
     ) -> int: 
         return self.db.addEntry(
             name = name, 

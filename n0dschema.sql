@@ -28,7 +28,7 @@ CREATE TABLE IF NOT EXISTS permissions (
 CREATE TABLE IF NOT EXISTS modifiers (
     entry_id INTEGER NOT NULL,
     key TEXT NOT NULL,
-    value,
+    value TEXT NOT NULL,
 
     PRIMARY KEY (entry_id, key), 
     FOREIGN KEY (entry_id) REFERENCES entries(id)

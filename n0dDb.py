@@ -26,7 +26,7 @@ class Entry():
             source: int | None, 
             name: str, 
             desc: str | None, 
-            data: dict[str, Any], 
+            data: dict[str, str], 
             perm: list[tuple[User,str]]
         ) -> None:
         self.id = id
@@ -124,7 +124,7 @@ class Db():
         c: sqlite3.Connection, 
         entry_id: int, 
         key: str, 
-        value: Any
+        value: str
     ) -> None:
         c.execute(
             'INSERT INTO modifiers(entry_id, key, value) VALUES(?, ?, ?)', 
@@ -138,7 +138,7 @@ class Db():
         timestamp: float, 
         source: int | None, 
         perms: list[tuple[User,str]], 
-        data: dict[str, Any]
+        data: dict[str, str]
     ) -> int: 
         try:
             with self.connect() as c: 
@@ -194,8 +194,10 @@ class Db():
         self,
         entry_id: int, 
         key: str, 
-        value: Any
+        value: str
     ) -> None: 
+        if not isinstance(value, str): 
+            raise ValueError("Invalid value.")
         try:
             with self.connect() as c: 
                 c.execute(
