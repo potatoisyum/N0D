@@ -259,3 +259,34 @@ class Db():
         except sqlite3.Error as e:
             print("Failed to modify entry:", e)
             raise
+
+    def getPermission(
+        self, 
+        entry_id: int, 
+        user_id: int
+    ) -> str | None:
+        try:
+            with self.connect() as c:
+                r = c.execute(
+                    'SELECT permission FROM permissions WHERE entry_id = ? AND user_id = ?',
+                    (entry_id, user_id)
+                ).fetchone()
+                return r[0] if r else None
+        except sqlite3.Error as e:
+            print("Failed to get permission:", e)
+            raise
+
+    def getPermissions(
+        self, 
+        user_id: int
+    ) -> list[tuple[int, str]]:
+        try:
+            with self.connect() as c:
+                r = c.execute(
+                    'SELECT entry_id,permission FROM permissions WHERE user_id = ?',
+                    (user_id,)
+                ).fetchall()
+                return [(entry_id, permission) for entry_id, permission in r]
+        except sqlite3.Error as e:
+            print("Failed to get permissions:", e)
+            raise

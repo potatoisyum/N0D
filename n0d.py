@@ -8,7 +8,6 @@ class N0D:
         self.db = n0dDb.Db(DB_PATH)
         self.user = self.db.getUser('discord_id', uid)
         
-
     def createEntry(
         self, 
         source: int | None, 
@@ -20,7 +19,6 @@ class N0D:
             self.createRoot(name, desc, data)
         else: 
             raise RuntimeError("WIP")
-
 
     def createRoot(
         self, 
@@ -36,3 +34,12 @@ class N0D:
             perms = [(self.user, "Owner")], 
             data = data 
         )
+
+    def verifyPermission(
+        self,
+        entry_id: int,
+        perm: str
+    ) -> bool:
+        if self.db.getPermission(entry_id, self.user.id) == perm:
+            return True
+        return False
