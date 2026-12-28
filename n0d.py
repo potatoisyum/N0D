@@ -1,11 +1,12 @@
 import time
 import n0dDb
 
-db_path = "n0d.db"
+DB_PATH = "n0d.db"
 
 class N0D: 
-    def __init__(self, db: n0dDb.Db):
-        self.db = db
+    def __init__(self, uid: int):
+        self.db = n0dDb.Db(DB_PATH)
+        self.user = self.db.getUser('discord_id', uid)
         
 
     def createEntry(
@@ -13,26 +14,25 @@ class N0D:
         source: int | None, 
         name: str, 
         desc: str | None, 
-        data: dict[str, str], 
-        user: n0dDb.User
+        data: dict[str, str]
     ) -> None: 
         if source is None: 
-            self.createRoot(name, desc, data, user)
+            self.createRoot(name, desc, data)
         else: 
             raise RuntimeError("WIP")
+
 
     def createRoot(
         self, 
         name: str, 
         desc: str | None, 
-        data: dict[str, str], 
-        user: n0dDb.User 
+        data: dict[str, str]
     ) -> int: 
         return self.db.addEntry(
             name = name, 
             desc = desc, 
             timestamp = time.time(), 
             source = None, 
-            perms = [(user, "Owner")], 
-            data = data
+            perms = [(self.user, "Owner")], 
+            data = data 
         )
