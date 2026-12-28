@@ -7,6 +7,11 @@ class N0D:
     def __init__(self, uid: int):
         self.db = n0dDb.Db(DB_PATH)
         self.user = self.db.getUser('discord_id', uid)
+        if self.user is None:
+            self.db.addUser(uid)
+            self.user = self.db.getUser('discord_id', uid)
+            if self.user is None: 
+                raise RuntimeError("Unable to add user:", uid)
         
     def createEntry(
         self, 
@@ -14,9 +19,9 @@ class N0D:
         name: str, 
         desc: str | None, 
         data: dict[str, str]
-    ) -> None: 
+    ) -> int: 
         if source is None: 
-            self.createRoot(name, desc, data)
+            return self.createRoot(name, desc, data)
         else: 
             raise RuntimeError("WIP")
 
@@ -35,16 +40,17 @@ class N0D:
             data = data 
         )
 
-    def verifyPermission(
+    def fetchPermission(
         self,
-        entry_id: int,
-        perm: str
-    ) -> bool:
-        if self.db.getPermission(entry_id, self.user.id) == perm:
-            return True
-        return False
+        entry_id: int
+    ) -> str | None:
+        return self.db.getPermission(entry_id, self.user.id)
 
-    def listPermissions(
-        self
-    ) -> list[tuple[int, str]]:
+    def listPermissions(self) -> list[tuple[int, str]]:
         return self.db.getPermissions(self.user.id) 
+
+    def fetchEntry(self, entry_id: int) -> n0dDb.Entry | None:
+        if self.fetchPermission(entry_id) is not None:
+            return self.db.getEntry(entry_id)
+        else: 
+            return None
