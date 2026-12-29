@@ -55,3 +55,6 @@ class N0D:
             return self.db.getEntry(entry_id)
         else: 
             return None
+
+    def listEntriesByPerm(self, perm: str) -> list[Entry | None]:
+        return [self.fetchEntry(e[0]) for e in self.listPermissions() if e[1] == perm]

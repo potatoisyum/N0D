@@ -1,17 +1,17 @@
 import discord
 from discord.ext import commands
 from discord import app_commands
-from n0d import *
+from n0d import N0D
 
-class AddEffort(discord.ui.Modal, title='Add Effort'): 
+class AddEntry(discord.ui.Modal, title='Add Entry'): 
     name = discord.ui.TextInput(
         label = 'Name',
-        placeholder = 'New effort', 
+        placeholder = 'New entry',
         required = True
     )
     desc = discord.ui.TextInput(
         label = 'Description', 
-        placeholder = 'Description of new effort.', 
+        placeholder = 'Description of new entry.',
         style = discord.TextStyle.paragraph, 
         required = True
     )
@@ -24,8 +24,6 @@ class N0DGroup(app_commands.Group, name="nod"):
     @app_commands.command(name="ping", description="...")
     async def _ping(self, interaction: discord.Interaction) -> None:
         await interaction.response.send_message("pong!")
-
-    # user = app_commands.Group(name="user")
 
     entry = app_commands.Group(name = "entry", description = "Manage entries.")
 
@@ -42,8 +40,13 @@ class N0DGroup(app_commands.Group, name="nod"):
         await interaction.response.send_message(f"WIP add name:{name}, desc:{desc}, source:{source}, perm:{perms}, data:{data}")
 
     @entry.command(name = "list", description = "Lists all of your entries.")
-    async def list_entries(self, interaction:discord.Interaction) -> None:
-        await interaction.response.send_message("WIP list")
+    async def list_entries(
+        self, 
+        interaction:discord.Interaction, 
+        perm: str | None = "Owner"
+    ) -> None:
+        n0d = N0D(interaction.user.id)
+        await interaction.response.send_message(str(n0d.listEntriesByPerm(perm)))
 
 class N0DBot(commands.Bot): 
     def __init__(self) -> None:
