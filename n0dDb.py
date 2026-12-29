@@ -1,52 +1,7 @@
 import sqlite3
 from contextlib import contextmanager
 from typing import Any, Generator
-
-
-class User(): 
-    def __init__(
-            self, 
-            id: int, 
-            discord_id: int | None
-        ) -> None:
-        self.id = id
-        self.discord_id = discord_id
-
-    def __str__(self) -> str:
-        return(
-            f'''id: {self.id}\ndiscord_id: {self.discord_id}'''
-        )
-
-
-class Entry():
-    def __init__(
-            self, 
-            id: int, 
-            timestamp: float, 
-            source: int | None, 
-            name: str, 
-            desc: str | None, 
-            data: dict[str, str], 
-            perm: list[tuple[User,str]]
-        ) -> None:
-        self.id = id
-        self.timestamp = timestamp
-        self.source = source
-        self.name = name
-        self.desc = desc
-        self.data = data
-        self.perm = perm
-
-    def __str__(self) -> str:
-        return(
-            f'''id: {self.id}
-            name: {self.name}
-            desc: {self.desc}
-            timestamp: {self.timestamp}
-            source: {self.source}
-            data: {self.data}
-            perm: {[(u.id, p) for u, p in self.perm]}'''
-        )
+from n0dObjects import User, Entry
 
 
 class Db():

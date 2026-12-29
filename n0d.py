@@ -1,5 +1,6 @@
 import time
 import n0dDb
+from n0dObjects import Entry, User
 
 DB_PATH = "n0d.db"
 
@@ -49,7 +50,7 @@ class N0D:
     def listPermissions(self) -> list[tuple[int, str]]:
         return self.db.getPermissions(self.user.id) 
 
-    def fetchEntry(self, entry_id: int) -> n0dDb.Entry | None:
+    def fetchEntry(self, entry_id: int) -> Entry | None:
         if self.fetchPermission(entry_id) is not None:
             return self.db.getEntry(entry_id)
         else: 
