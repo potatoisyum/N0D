@@ -3,18 +3,25 @@ from discord.ext import commands
 from discord import app_commands
 from n0d import N0D
 
-class AddEntry(discord.ui.Modal, title='Add Entry'): 
-    name = discord.ui.TextInput(
-        label = 'Name',
-        placeholder = 'New entry',
-        required = True
-    )
-    desc = discord.ui.TextInput(
-        label = 'Description', 
-        placeholder = 'Description of new entry.',
-        style = discord.TextStyle.paragraph, 
-        required = True
-    )
+class AddEntryView(discord.ui.View): 
+    def __init__(self, name: str, desc: str | None, source: int | None = None):
+        super().__init__(timeout=300)
+        self.name = name
+        self.desc = desc
+        self.source = source
+        self.data = {}
+
+    @discord.ui.button(label="Add Entry")
+    async def add(self, interaction: discord.Interaction, button: discord.ui.Button):
+        n0d = N0D(interaction.user.id)
+        n0d.createEntry(
+            name = self.name,
+            source = self.source,
+            desc = self.desc,
+            data = self.data
+        )
+        await interaction.response.edit_message(content = f"Added {self.name}", view = None)
+
 
 class N0DGroup(app_commands.Group, name="nod"): 
     def __init__(self, bot: commands.Bot) -> None:
@@ -33,11 +40,14 @@ class N0DGroup(app_commands.Group, name="nod"):
         interaction:discord.Interaction, 
         name: str, 
         desc: str | None = None, 
-        source: int | None = None, 
-        perms: str | None = None, 
-        data: str | None = None
+        source: int | None = None
     ) -> None: 
-        await interaction.response.send_message(f"WIP add name:{name}, desc:{desc}, source:{source}, perm:{perms}, data:{data}")
+        view = AddEntryView(name, desc, source)
+        await interaction.response.send_message(
+            f"Proposed Entry: {name}\nDesc: {desc or None}\nSource: {source}\nData: {view.data}",
+            view=view, 
+            ephemeral=True
+        )
 
     @entry.command(name = "list", description = "Lists all of your entries.")
     async def list_entries(
