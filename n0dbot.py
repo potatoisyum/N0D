@@ -3,24 +3,38 @@ from discord.ext import commands
 from discord import app_commands
 from n0d import N0D
 
-class AddEntryView(discord.ui.View): 
+class EntryView(discord.ui.View): 
     def __init__(self, name: str, desc: str | None, source: int | None = None):
         super().__init__(timeout=300)
         self.name = name
         self.desc = desc
         self.source = source
-        self.data = {}
+        self.data : dict[str,str] = {}
+
+    def create_embed(self) -> discord.Embed:
+        embed = discord.Embed(
+            title = self.name,
+            description = self.desc or "No description"
+        )
+        embed.add_field(name="Source", value=str(self.source), inline=False)
+        embed.add_field(name="Data", value=str(self.data), inline=False)
+        return embed
 
     @discord.ui.button(label="Add Entry")
     async def add(self, interaction: discord.Interaction, button: discord.ui.Button):
         n0d = N0D(interaction.user.id)
-        n0d.createEntry(
-            name = self.name,
-            source = self.source,
-            desc = self.desc,
-            data = self.data
-        )
-        await interaction.response.edit_message(content = f"Added {self.name}", view = None)
+        try:
+            n0d.createEntry(
+                name = self.name,
+                source = self.source,
+                desc = self.desc,
+                data = self.data
+            )
+            embed = self.create_embed()
+            embed.set_footer(text = "Entry Added")
+            await interaction.response.edit_message(embed = embed, view = None)
+        except:
+            raise
 
 
 class N0DGroup(app_commands.Group, name="nod"): 
@@ -42,10 +56,10 @@ class N0DGroup(app_commands.Group, name="nod"):
         desc: str | None = None, 
         source: int | None = None
     ) -> None: 
-        view = AddEntryView(name, desc, source)
+        view = EntryView(name, desc, source)
         await interaction.response.send_message(
-            f"Proposed Entry: {name}\nDesc: {desc or None}\nSource: {source}\nData: {view.data}",
-            view=view, 
+            embed=view.create_embed(),
+            view=view,
             ephemeral=True
         )
 
