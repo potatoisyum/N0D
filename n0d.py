@@ -21,22 +21,11 @@ class N0D:
         desc: str | None, 
         data: dict[str, str]
     ) -> int: 
-        if source is None: 
-            return self.createRoot(name, desc, data)
-        else: 
-            raise RuntimeError("WIP")
-
-    def createRoot(
-        self, 
-        name: str, 
-        desc: str | None, 
-        data: dict[str, str]
-    ) -> int: 
         return self.db.addEntry(
             name = name, 
             desc = desc, 
             timestamp = time.time(), 
-            source = None, 
+            source = source,
             perms = [(self.user, "Owner")], 
             data = data 
         )
