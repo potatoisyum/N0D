@@ -72,6 +72,12 @@ class N0DGroup(app_commands.Group, name="nod"):
         n0d = N0D(interaction.user.id)
         await interaction.response.send_message(str(n0d.listEntriesByPerm(perm)))
 
+    write = app_commands.Group(name="write", description="Writing related commands.")
+
+    @write.command(name="book", description="Add a book project")
+    async def add_book(self, interaction: discord.Interaction) -> None:
+        await interaction.response.send_message("Book added")
+
 class N0DBot(commands.Bot): 
     def __init__(self) -> None:
         super().__init__(command_prefix='!', intents=discord.Intents.default())

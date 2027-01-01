@@ -32,21 +32,23 @@ class Db():
         finally: 
             c.close()
 
-    def addUser(self, discord_id: int) -> None: 
+    def addUser(self, discord_id: int) -> None:
         if discord_id is None:
             raise ValueError("discord_id is None")
         try:
             with self.connect() as c:
-                c.execute('INSERT OR IGNORE INTO users(discord_id) VALUES(?)', (discord_id,))
+                user_root = c.execute('''INSERT INTO entries(name, description, timestamp, source) VALUES('Root', NULL, 0, NULL)''').lastrowid
+                uid = c.execute('INSERT INTO users(discord_id, user_root) VALUES(?, ?)', (discord_id, user_root)).lastrowid
+                c.execute('INSERT INTO permissions(entry_id, user_id, permission) VALUES(?, ?, ?)', (user_root, uid, 'Root'))
         except sqlite3.Error as e:
             print("Failed to add user:", e)
             raise
 
     def getUser(self, 
         key: str, 
-        value
+        value: Any
     ) -> User | None: 
-        if key not in ('id', 'discord_id'): 
+        if key not in ('id', 'discord_id', 'user_root'):
             raise ValueError("Invalid user lookup key")
         
         try:
@@ -56,7 +58,8 @@ class Db():
                     return None
                 return User(
                     id = u[0],
-                    discord_id = u[1]
+                    discord_id = u[1],
+                    user_root = u[2]
                 )
         except sqlite3.Error as e:
             print("Failed to open database:", e)
@@ -124,11 +127,11 @@ class Db():
                     return None
                 
                 p = c.execute(
-                    '''SELECT users.id, users.discord_id, permissions.permission
+                    '''SELECT users.id, users.discord_id, users.user_root, permissions.permission
                     FROM permissions 
                     JOIN users ON permissions.user_id = users.id
                     WHERE permissions.entry_id = ?''', (id,)).fetchall()
-                perms = [(User(user_id, discord_id), permission) for user_id, discord_id, permission in p]
+                perms = [(User(user_id, discord_id, user_root), permission) for user_id, discord_id, user_root, permission in p]
                 
                 d = c.execute('SELECT key, value FROM modifiers WHERE entry_id = ?', (id,)).fetchall()
 
@@ -250,4 +253,16 @@ class Db():
                 return list(r.items())
         except sqlite3.Error as e:
             print("Failed to get permissions:", e)
+            raise
+
+    def getChildren(self, entry_id: int) -> list[int]:
+        try:
+            with self.connect() as c:
+                r = c.execute(
+                    'SELECT id FROM entries WHERE source = ?',
+                    (entry_id,)
+                ).fetchall()
+                return [r[0] for r in r]
+        except sqlite3.Error as e:
+            print("Failed to get children:", e)
             raise

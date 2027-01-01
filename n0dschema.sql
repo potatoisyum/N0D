@@ -1,6 +1,9 @@
 CREATE TABLE IF NOT EXISTS users (
     id INTEGER PRIMARY KEY, 
-    discord_id INTEGER UNIQUE
+    discord_id INTEGER UNIQUE, 
+    user_root INTEGER UNIQUE, 
+
+    FOREIGN KEY (user_root) REFERENCES entries(id)
 );
 
 CREATE TABLE IF NOT EXISTS entries (
@@ -34,4 +37,5 @@ CREATE TABLE IF NOT EXISTS modifiers (
     FOREIGN KEY (entry_id) REFERENCES entries(id)
 );
 
-INSERT OR IGNORE INTO users(id, discord_id) VALUES(1, NULL); 
+INSERT OR IGNORE INTO entries(id, name, timestamp) VALUES(1, 'Universal-Root', 0);
+INSERT OR IGNORE INTO users(id, discord_id, user_root) VALUES(1, NULL, 1); 

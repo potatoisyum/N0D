@@ -4,6 +4,7 @@ from dataclasses import dataclass
 class User:
     id: int
     discord_id: int | None
+    user_root: int | None
 
 @dataclass
 class Entry:

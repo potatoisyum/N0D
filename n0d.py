@@ -13,7 +13,7 @@ class N0D:
             self.user = self.db.getUser('discord_id', uid)
             if self.user is None: 
                 raise RuntimeError("Unable to add user:", uid)
-        
+    
     def createEntry(
         self, 
         source: int | None, 
@@ -21,14 +21,17 @@ class N0D:
         desc: str | None, 
         data: dict[str, str]
     ) -> int: 
-        return self.db.addEntry(
-            name = name, 
-            desc = desc, 
-            timestamp = time.time(), 
-            source = source,
-            perms = [(self.user, "Owner")], 
-            data = data 
-        )
+        if source is not None and self.fetchPermission(source) is None:
+            raise PermissionError("No permission")
+        else: 
+            return self.db.addEntry(
+                name = name, 
+                desc = desc, 
+                timestamp = time.time(), 
+                source = source,
+                perms = [(self.user, "Owner")], 
+                data = data 
+            )
 
     def fetchPermission(
         self,
@@ -45,5 +48,8 @@ class N0D:
         else: 
             return None
 
-    def listEntriesByPerm(self, perm: str) -> list[Entry | None]:
-        return [self.fetchEntry(e[0]) for e in self.listPermissions() if e[1] == perm]
+    def listEntriesByPerm(self, perm: str) -> list[Entry]:
+        return [a for e in self.listPermissions() if (e[1] == perm) and (a := self.fetchEntry(e[0])) is not None]
+
+    def listChildren(self, entry_id: int) -> list[Entry]:
+        return [a for e in self.db.getChildren(entry_id) if (a := self.fetchEntry(e)) is not None]
